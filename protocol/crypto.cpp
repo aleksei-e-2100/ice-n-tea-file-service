@@ -26,7 +26,10 @@ bool Crypto::keygen(KeyType keyType, std::string& privKey, std::string& pubKey)
         return false;
 
     if (EVP_PKEY_keygen_init(ctx) <= 0)
+    {
+        EVP_PKEY_CTX_free(ctx);
         return false;
+    }
 
     // Create EVP_PKEY
     EVP_PKEY* pkey = nullptr;
