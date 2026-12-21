@@ -9,8 +9,8 @@
 
 #include <sys/epoll.h>
 
-#include "server_tcp.h"
 #include "server_channel.h"
+#include "server_tcp.h"
 
 /**
  * @enum ServerManagerResult

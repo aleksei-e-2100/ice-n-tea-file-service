@@ -7,9 +7,9 @@
 
 #include <sys/epoll.h>
 
-#include "cmd_line.h"
-#include "client_tcp.h"
 #include "client_channel.h"
+#include "client_tcp.h"
+#include "cmd_line.h"
 
 /**
  * @enum ClientManagerResult

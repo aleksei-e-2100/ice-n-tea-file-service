@@ -5,9 +5,10 @@
 
 #include "endpoint.h"
 
-#include <arpa/inet.h>
 #include <cstring>
 #include <limits>
+
+#include <arpa/inet.h>
 
 bool Endpoint::operator==(const Endpoint& other) const
 {

@@ -5,11 +5,11 @@
 
 #include "client_task.h"
 
-#include <cstring>
 #include <cassert>
+#include <cstring>
 
-#include "packet.h"
 #include "crypto.h"
+#include "packet.h"
 
 ClientTask::ClientTask(SessionCtx& ctx)
     : ctx_(ctx)

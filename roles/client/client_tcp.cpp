@@ -5,14 +5,14 @@
 
 #include "client_tcp.h"
 
-#include <cstring>
-#include <cerrno>
 #include <cassert>
+#include <cerrno>
+#include <cstring>
 
 #include <arpa/inet.h>
 #include <fcntl.h>
-#include <sys/socket.h>
 #include <poll.h>
+#include <sys/socket.h>
 #include <unistd.h>
 
 ClientTcp::~ClientTcp()

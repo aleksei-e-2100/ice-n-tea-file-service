@@ -7,8 +7,8 @@
 #include "config.h"
 
 #include <iostream>
-#include <vector>
 #include <set>
+#include <vector>
 
 const std::map<std::string, ConfigEntry>& Config::data()
 {

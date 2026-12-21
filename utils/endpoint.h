@@ -5,8 +5,9 @@
 
 #pragma once
 
-#include <netinet/in.h>
 #include <cstdint>
+
+#include <netinet/in.h>
 
 /**
  * @enum IpType

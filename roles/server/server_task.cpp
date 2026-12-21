@@ -5,12 +5,12 @@
 
 #include "server_task.h"
 
-#include <cstring>
 #include <cassert>
+#include <cstring>
 
-#include "packet.h"
-#include "crypto.h"
 #include "config.h"
+#include "crypto.h"
+#include "packet.h"
 
 ServerTask::ServerTask(SessionCtx& ctx)
     : ctx_(ctx)

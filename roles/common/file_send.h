@@ -5,9 +5,9 @@
 
 #pragma once
 
+#include "fast_vec_uchar.h"
 #include "packet.h"
 #include "session_ctx.h"
-#include "fast_vec_uchar.h"
 
 /**
  * @class FileSend

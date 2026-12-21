@@ -5,11 +5,11 @@
 
 #pragma once
 
-#include <string>
 #include <queue>
+#include <string>
 
-#include "packet.h"
 #include "fast_vec_uchar.h"
+#include "packet.h"
 
 /**
  * @class Frame

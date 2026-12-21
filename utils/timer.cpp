@@ -5,10 +5,12 @@
 
 #include "timer.h"
 
-#include <errno.h>
-#include <sys/timerfd.h>
-#include <unistd.h>
+#include <cerrno>
 #include <cstdint>
+
+#include <unistd.h>
+
+#include <sys/timerfd.h>
 
 Timer::Timer()
 {

@@ -3,15 +3,15 @@
  * @brief Application entry point and general logic
 */
 
-#include <iostream>
 #include <atomic>
 #include <csignal>
+#include <iostream>
 
+#include "client_manager.h"
 #include "cmd_line.h"
 #include "config.h"
 #include "crypto.h"
 #include "server_manager.h"
-#include "client_manager.h"
 
 std::atomic<bool> isRunning(true);
 

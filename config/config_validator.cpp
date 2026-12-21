@@ -5,9 +5,9 @@
 
 #include "config_validator.h"
 
-#include <string_view>
-#include <filesystem>
 #include <cassert>
+#include <filesystem>
+#include <string_view>
 
 #include "crypto.h"
 #include "endpoint.h"

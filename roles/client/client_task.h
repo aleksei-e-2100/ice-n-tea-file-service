@@ -6,7 +6,6 @@
 #pragma once
 
 #include "fast_vec_uchar.h"
-
 #include "session_ctx.h"
 
 /**

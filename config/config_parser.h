@@ -5,8 +5,8 @@
 
 #pragma once
 
-#include <string>
 #include <fstream>
+#include <string>
 #include <vector>
 
 struct RawEntry;
