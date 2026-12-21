@@ -1,318 +1,311 @@
-<p align="right">
-  <strong>Русский</strong> | <a href="./README.en.md">English</a>
-</p>
-
 # iCE && tEA File Service
 
-Небольшой, но полноценный сервис передачи файлов по сети, реализованный на C++ и Linux.
+A small but full-featured file transfer service over a network, implemented in C++ and Linux.
 
-Проект использует собственный прикладной протокол поверх TCP, поддерживает IPv4 и IPv6, аутентификацию узлов по ключам, шифрование передаваемых данных и обработку большого количества соединений в одном потоке с использованием epoll.
+The project uses its own application-level protocol over TCP, supports IPv4 and IPv6, node authentication using keys, encryption of transmitted data, and processing of a large number of connections within a single thread using epoll.
 
-## Аннотация
+## Annotation
 
-iCE && tEA File Service представляет собой клиент-серверное приложение для безопасной передачи файлов между заранее известными узлами сети.
+iCE && tEA File Service is a client-server application for secure file transfer between preconfigured network nodes.
 
-Основой транспортного уровня является TCP, что обеспечивает надежную доставку данных. Поверх TCP реализован собственный протокол обмена сообщениями, включающий рукопожатие, взаимную аутентификацию, генерацию общего секрета и передачу файлов с контролем целостности.
+TCP serves as the transport layer foundation, providing reliable data delivery. On top of TCP, a custom message exchange protocol is implemented, including a handshake, mutual authentication, shared secret generation, and file transfer with integrity verification.
 
-Приложение предназначено для работы на Linux и поставляется в виде единого исполняемого файла, который может запускаться как в режиме сервера, так и в режиме клиента.
+The application is intended for Linux and is delivered as a single executable file that can run both in server mode and client mode.
 
 
-## Ключевые особенности
+## Key Features
 
-### Надежная передача данных
+### Reliable Data Transfer
 
-Передача файлов выполняется поверх TCP. Если соединение не разорвано, данные будут доставлены без потерь и в правильном порядке.
+File transfer is performed over TCP. As long as the connection is not broken, data will be delivered without loss and in the correct order.
 
-### Безопасность
+### Security
 
-Каждый узел обладает собственной парой ключей.
+Each node has its own key pair.
 
-Перед началом передачи выполняется взаимная криптографическая проверка сторон и формирование общего секрета сессии. После этого весь прикладной трафик шифруется.
+Before any transfer begins, both parties perform mutual cryptographic verification and establish a shared session secret. After that, all application traffic is encrypted.
 
-### Генерация ключей
+### Key Generation
 
-Приложение умеет самостоятельно генерировать пары криптографических ключей, используемых для аутентификации узлов и установления защищенных соединений.
+The application can independently generate cryptographic key pairs used for node authentication and secure connection establishment. 
 
-Это позволяет быстро подготовить конфигурацию без использования внешних инструментов.
+This allows quick configuration setup without external tools.
 
-### Без модели "первого доверия"
+### No "Trust On First Use" Model
 
-В отличие от SSH с моделью Trust On First Use, публичные ключи известных узлов заранее задаются в конфигурации.
+Unlike SSH with its Trust On First Use model, public keys of known nodes are specified in advance in the configuration. 
 
-Это позволяет обнаруживать попытки подмены узла уже при первом подключении.
+This makes it possible to detect node substitution attempts already during the first connection.
 
-### Работа по именам серверов
+### Working with Server Names
 
-Пользователю не требуется помнить IP-адреса удаленных узлов.
+The user does not need to remember IP addresses of remote nodes.
 
-Передача (прием) выполняется по имени сервера, указанному в конфигурационном файле.
+Sending (receiving) is performed using the server name specified in the configuration file.
 
-Например:
+Example:
 
 ```
 filesvc --send office-server report.pdf
 ```
+### IPv4 and IPv6 Support
 
-### Поддержка IPv4 и IPv6
+Both address families are supported.
 
-Поддерживаются оба семейства адресов.
+### NAT Compatibility
 
-### Работа за NAT
+The client may be located behind NAT (home router, corporate network, etc.).
 
-Клиент может находиться за NAT (домашний маршрутизатор, корпоративная сеть и т.д.).
+A public IP address is required only for the server.
 
-Публичный IP-адрес требуется только серверу.
+### Free Space Verification
 
-### Проверка свободного места
+Before receiving a file, the service (both in server mode and client mode) checks available disk space and can reject the request before the transfer starts.
 
-Перед приемом файла сервис (как в режиме сервера, так и в режиме клиента) проверяет наличие свободного места на диске и может отклонить запрос еще до начала передачи.
+### Safe File Saving
 
-### Безопасное сохранение файлов
+A received file is never written directly under its final name. 
 
-Получаемый файл никогда не записывается напрямую под конечным именем.
+Data is first saved into a temporary file. Only after successful completion of the transfer is it renamed to the final file.
 
-Сначала данные сохраняются во временный файл. Только после успешного завершения передачи он переименовывается в итоговый файл.
+This helps avoid corruption or overwriting of existing data in case of connection loss, transfer errors, or insufficient disk space.
 
-Это позволяет избежать повреждения или перезаписи существующих данных при обрыве соединения, ошибках передачи или нехватке свободного места.
+### Large File Transfer
 
-### Передача больших файлов
+The file is never loaded fully into memory.
 
-Файл не загружается целиком в память.
+Transfer is performed sequentially in fixed-size blocks, allowing files of any size to be processed.
 
-Передача выполняется последовательно блоками фиксированного размера, что позволяет работать с файлами любого объема.
+For network buffers, a custom container based on std::vector without automatic memory initialization is used. This avoids unnecessary zeroing and copying operations when working with large data volumes.
 
-Для сетевых буферов используется собственный контейнер на основе std::vector без автоматической инициализации памяти. Это позволяет избежать лишних операций обнуления и копирования при работе с большими объемами данных.
+Data is read directly from disk into the network buffer, then encrypted and immediately sent over the network. This minimizes intermediate memory operations and reduces CPU load.
 
-Данные читаются с диска непосредственно в сетевой буфер, затем шифруются и сразу передаются в сеть. Благодаря этому минимизируется количество промежуточных операций с памятью и снижается нагрузка на процессор.
+### Efficient Network Utilization
 
-### Эффективное использование сети
+Transfer is not performed by sending a single block and waiting for its confirmation. The channel maintains a transfer window containing multiple confirmed blocks simultaneously.
 
-Передача выполняется не по одному блоку с ожиданием подтверждения каждого из них. Канал поддерживает окно передачи, внутри которого одновременно могут находиться несколько неподтвержденных блоков данных.
+As confirmations arrive, the window moves forward and frees space for new blocks.
 
-По мере получения подтверждений окно сдвигается вперед и освобождает место для новых блоков. 
+This approach allows better utilization of available bandwidth and reduces the impact of latency on transfer speed.
 
-Такой подход позволяет эффективнее использовать пропускную способность сети и уменьшает влияние задержек на скорость передачи.
+### Detailed Error Diagnostics
 
-### Подробная диагностика ошибок
+Most components return a detailed textual description of the last error, simplifying troubleshooting and debugging.
 
-Большинство компонентов возвращают подробное текстовое описание последней ошибки, что упрощает поиск проблем и отладку.
+### Server Flexibility
 
-### Гибкость сервера
+The server can be launched as a regular application or run in the background under systemd.
 
-Сервер может запускаться как обычное приложение или работать в фоновом режиме под управлением systemd.
+This makes it possible to use it as a full system service with automatic startup after reboot, centralized management, and built-in Linux monitoring facilities.
 
-Это позволяет использовать его как полноценную системную службу с автоматическим запуском после перезагрузки, централизованным управлением и встроенными средствами мониторинга Linux.
 
+## Architecture
 
-## Архитектура
+The project is built around the principle of separation of responsibilities.
 
-Проект построен по принципу разделения ответственности.
+Responsibilities are divided between connection management, application protocol implementation, and data transfer operations. 
 
-Обязанности разделяются между уровнями управления соединениями, реализации прикладного протокола и операций передачи данных.
+Each layer is responsible only for its own task, simplifying maintenance and allowing independent development of different parts of the system.
 
-Каждый уровень отвечает только за свою задачу, что упрощает поддержку проекта и позволяет развивать отдельные части системы независимо друг от друга.
+### Managers
 
-### Менеджеры
+Responsible for:
+- TCP connection creation;
+- epoll handling;
+- system event processing;
+- creation and removal of transfer channels.
 
-Отвечают за:
-- создание TCP-соединений;
-- работу с epoll;
-- обработку системных событий;
-- создание и удаление каналов передачи.
+### Channels
 
-### Каналы
+Encapsulate the application protocol logic.
 
-Инкапсулируют логику прикладного протокола.
+The channel determines what messages should be sent, what should be expected from the remote side, and how the session should progress.
 
-Именно канал определяет, какие сообщения должны быть отправлены, что нужно ожидать от удаленной стороны и как должна развиваться сессия.
+### Executor Classes
 
-### Классы-исполнители
+Separated into independent components:
+- handshake (Handshake);
+- task negotiation (Task);
+- file sending (FileSend);
+- file receiving (FileReceive).
 
-Выделены в отдельные компоненты:
-- рукопожатие (Handshake);
-- согласование задачи (Task);
-- отправка файла (FileSend);
-- прием файла (FileReceive).
+This approach allows protocol development without turning a single class into a "god object".
 
-Такой подход позволяет развивать протокол без превращения одного класса в "божественный объект".
+### Session Context
 
-### Контекст сессии
+Shared session data is stored in a separate SessionCtx object.
 
-Общие данные активной сессии вынесены в отдельный объект SessionCtx.
+The context contains the current transfer state, file parameters, shared encryption secret, network buffers, and auxiliary information.
 
-Контекст содержит текущее состояние передачи, параметры файла, общий секрет шифрования, сетевые буферы и вспомогательную информацию.
+All components involved in connection processing work through the same context, avoiding data duplication and reducing coupling between classes.
 
-Все компоненты, участвующие в обработке соединения, работают через единый контекст, что позволяет избежать дублирования данных и уменьшить связанность между классами.
+### Finite State Machine
 
-### Конечный автомат
+Each transfer channel is represented as a finite state machine that sequentially moves the connection through protocol states: handshake, task negotiation, data transfer, session termination.
 
-Каждый канал передачи представляет собой конечный автомат, который последовательно переводит соединение между состояниями протокола: рукопожатие, согласование задачи, передача данных и завершение работы.
+Transition to the next state occurs only after successful completion of the previous stage or after receiving the required data from the remote side.
 
-Переход в следующее состояние происходит только после успешного завершения предыдущего этапа либо получения необходимых данных от удаленной стороны.
+Advantages of this approach:
+- protocol logic is explicitly described;
+- no hidden transitions between stages;
+- convenient maintenance and extension;
+- easy integration with a non-blocking execution model.
 
-Преимущества такого подхода:
+### Why epoll
 
-- логика протокола явно описана;
-- отсутствуют скрытые переходы между этапами;
-- удобно поддерживать и расширять протокол;
-- легко интегрируется с неблокирующей моделью работы.
+The application is built according to the Event-Driven Architecture (Reactor Pattern).
 
-### Почему epoll
+epoll is used for handling network events.
 
-Приложение построено по модели Event-Driven Architecture (Reactor Pattern).
+This provides several advantages:
+- one thread can serve many clients;
+- no thread context-switching overhead;
+- minimal resource consumption while idle;
+- good scalability with many connections.
 
-Для обработки сетевых событий используется epoll.
+Despite the absence of multiple worker threads, the server is capable of serving many clients simultaneously.
 
-Это дает несколько преимуществ:
-- один поток способен обслуживать множество клиентов;
-- отсутствуют накладные расходы на переключение контекста потоков;
-- минимальное потребление ресурсов в режиме ожидания;
-- хорошая масштабируемость при большом количестве соединений.
+This approach can be considered emulated multithreading implemented through non-blocking event processing.
 
-Несмотря на отсутствие нескольких рабочих потоков, сервер способен одновременно обслуживать множество клиентов.
+## Communication Protocol
 
-Такой подход можно рассматривать как эмулированную многопоточность, реализованную через неблокирующую обработку событий.
+File transfer consists of several stages.
 
+### Handshake
 
-## Протокол обмена
+Client:
+- sends its public key;
+- sends an ephemeral session key;
+- signs the message.
 
-Передача файла состоит из нескольких этапов.
+Server:
+- verifies the client against the configuration;
+- verifies the signature;
+- sends its own ephemeral key;
+- signs the response.
 
-### Рукопожатие
+### Secret Generation
 
-Клиент:
-- сообщает свой публичный ключ;
-- отправляет эфемерный ключ сессии;
-- подписывает сообщение.
+After the handshake both sides independently compute the same shared secret. The secret is never transmitted over the network.
 
-Сервер:
-- проверяет клиента по конфигурации;
-- проверяет подпись;
-- сообщает собственный эфемерный ключ;
-- подписывает ответ.
+### Task Negotiation
 
-### Генерация секрета
+The client sends a request:
+- send a file;
+- receive a file.
 
-После рукопожатия обе стороны независимо вычисляют одинаковый общий секрет. Секрет никогда не передается по сети.
+The server:
+- validates parameters;
+- checks file existence;
+- checks available disk space;
+- accepts or rejects the request.
 
-### Согласование задачи
+### Data Transfer
 
-Клиент отправляет запрос:
-- передать файл;
-- получить файл.
+After negotiation, file block transfer begins.
 
-Сервер:
-- проверяет параметры;
-- проверяет наличие файла;
-- проверяет доступное дисковое пространство;
-- принимает или отклоняет запрос.
+Each block:
+- is encrypted;
+- includes an authentication tag;
+- is confirmed by the recipient.
 
-### Передача данных
+### Integrity Verification
 
-После согласования начинается передача блоков файла.
+Every message undergoes cryptographic integrity verification.
 
-Каждый блок:
-- шифруется;
-- сопровождается тегом аутентификации;
-- подтверждается получателем.
+If data was corrupted or modified during transfer, the message will be rejected.
 
-### Контроль целостности
+To protect against message replay and ensure correct encryption operation, each side maintains two independent nonce counters: incoming and outgoing.
 
-Для каждого сообщения выполняется криптографическая проверка целостности.
+Nonce values are not transmitted over the network and do not increase packet size. They are calculated locally in the same order on both sides of the connection. This approach is possible because TCP guarantees preservation of data delivery order.
 
-Если данные были повреждены либо изменены в процессе передачи, сообщение будет отклонено.
 
-Для защиты от повторного использования сообщений и обеспечения корректной работы шифрования каждая сторона поддерживает два независимых счетчика nonce: входящий и исходящий.
+## Configuration
 
-Значения nonce не передаются по сети и не увеличивают размер пакетов. Они вычисляются локально в одинаковом порядке на обеих сторонах соединения. Такой подход возможен благодаря использованию TCP, который гарантирует сохранение порядка доставки данных.
+Configuration is stored in file `filesvc.conf`.
 
+The file must be located in the same directory as the binary executable or, when using systemd, in the directory specified by the `WorkingDirectory` parameter in `filesvc.service`.
 
-## Конфигурация
+#### The file contains:
+- settings of the local node;
+- settings of other known nodes;
+- public keys of remote nodes;
+- network connection parameters.
 
-Конфигурация хранится в файле `filesvc.conf`.
+#### Features
+- duplicate sections are prohibited;
+- duplicate parameter definitions are prohibited;
+- unknown lines are considered errors;
+- local node configuration is mandatory;
+- at least one remote node must exist;
+- depending on the number of specified parameters, a remote node may be configured either only as a client (requests can only be accepted from it) or as a full server (requests can be sent to it).
 
-Файл должен находиться рядом с бинарным файлом или, при использовании systemd, в директории, указанной в параметре `WorkingDirectory` файла `filesvc.service`.
+#### To configure the local node, the following is required:
+- create a `[~]` section;
+- specify the local ED25519 private key in it;
+- specify an existing directory (files requested from servers will be stored there, and files requested by connecting clients will be sent from there if the local node acts as a server).
 
-#### Файл содержит:
-- настройки локального узла;
-- настройки других известных узлов;
-- публичные ключи удаленных узлов;
-- параметры сетевых подключений.
+For the local node to operate as a server, its IP address and port on which it accepts connections must also be specified.
 
-#### Особенности
-- запрещены дубликаты секций;
-- запрещено повторное определение параметров;
-- неизвестные строки считаются ошибкой;
-- обязательна настройка локального узла;
-- должен существовать хотя бы один удаленный узел;
-- удаленный узел, в зависимости от количества указанных параметров, может быть настроен либо только как клиент (можно только принимать запросы от него), либо как полноценный сервер (можно отправлять запросы ему).
+#### To configure a remote node, the following is required:
+- create a section named after the remote node, for example `[office_server]`;
+- specify the remote node's ED25519 public key in it.
 
-#### Для настройки локального узла обязательно:
-- создать секцию `[~]`;
-- указать в ней свой приватный ключ ED25519;
-- указать существующую директорию (в нее будут сохраняться файлы, запрашиваемые с серверов, и из нее будут отправляться файлы, запрошенные подключающимися клиентами, если локальный узел выступает в роли сервера).
+For the remote node to operate as a server, its IP address and port must also be specified.
 
-Чтобы локальный узел мог выступать в роли сервера, необходимо также указать свои IP-адрес и порт, на которых сервер будет принимать подключения.
+#### Configuration parameters
 
-#### Для настройки удаленного узла обязательно:
-- создать секцию с именем удаленного узла, например `[office_server]`;
-- указать в ней публичный ключ ED25519 удаленного узла.
+- `[~]` - self (local) section (all key-value pairs below belong to it until the next section);
+- `[remote_node_name]` - remote node section (all key-value pairs below belong to it until the next section);
+- `private_key: key` - private key (local section only). Value: Base64 string without quotes;
+- `public_key: key` - public key (remote node section only). Value: Base64 string without quotes;
+- `dir: directory` - working directory (local section only). Files received from remote servers are stored there. Files requested by remote nodes are transferred from there. Value: existing directory;
+- `ip: IPv4 or IPv6 address` - required if the node is configured to operate as a server;
+- `port: port` - required if the node is configured to operate as a server.
 
-Чтобы удаленный узел мог выступать в роли сервера, необходимо также указать его IP-адрес и порт, на которых он будет принимать подключения.
+A sample configuration file is provided in the `release` directory.
 
-#### Параметры конфигурации
+### Configuration Subsystem Architecture
 
-- `[~]` - собственная (локальная) секция (к ней относятся все пары ключ-значение, расположенные ниже до следующей секции);
-- `[remote_node_name]` - секция удаленного узла (к ней относятся все пары ключ-значение, расположенные ниже до следующей секции);
-- `private_key: key` - приватный ключ (относится к локальной секции). Значение - строка без кавычек в формате Base64;
-- `public_key: key` - публичный ключ (относится к секции удаленного узла). Значение - строка без кавычек в формате Base64;
-- `dir: directory` - рабочая директория (относится к локальной секции). В нее будут сохраняться файлы, полученные от удаленных серверов. Из нее будут передаваться файлы, запрошенные удаленными узлами. Значение - существующая директория;
-- `ip: IPv4 или IPv6 адрес` - необходимо указывать, если узел настраивается с возможностью работы в режиме сервера;
-- `port: port` - необходимо указывать, если узел настраивается с возможностью работы в режиме сервера.
+The configuration subsystem consists of several independent layers.
 
-Пример файла конфигурации приведен в директории `release`.
+First, the file is parsed into a set of raw records. Then the validator performs checks of the configuration structure, parameters, and dependencies between sections. After that, the result becomes available through a unified access interface.
 
-### Архитектура подсистемы конфигурации
+This separation allows parsing and validation stages to evolve independently.
 
-Подсистема конфигурации состоит из нескольких независимых уровней.
+For example, if needed, the configuration file can be migrated to JSON or any other format without changing validation logic. It is sufficient to implement a new parser producing the same intermediate data representation.
 
-Сначала файл разбирается парсером в набор сырых записей. Затем валидатор выполняет проверку структуры конфигурации, параметров и взаимных зависимостей между секциями. После этого результат становится доступен через единый интерфейс доступа.
+### Configuration Checking
 
-Такое разделение позволяет независимо развивать этапы разбора и проверки конфигурации.
-
-Например, при необходимости конфигурационный файл можно перевести на формат JSON или любой другой формат без изменения логики валидации. Для этого достаточно реализовать новый парсер, формирующий тот же набор промежуточных данных.
-
-### Проверка конфигурации
-
-До использования приложения можно проверить конфигурацию:
+Before using the application, configuration can be checked:
 
 ```
 filesvc --health
 ```
 
-Будет выведен результат: готово приложение к работе или нет, а также подробный перечень ошибок.
+The result will show whether the application is ready for operation and provide a detailed list of detected errors.
 
 
-## Сборка
+## Build
 
-### Требования
+### Requirements
 
 - Linux
 - GCC
 - CMake
 - OpenSSL Development Package
 
-Для Debian/Ubuntu:
+For Debian/Ubuntu:
 
 ```
 sudo apt install build-essential cmake libssl-dev
 ```
 
-Проект использует статическую линковку OpenSSL. После сборки наличие OpenSSL в системе назначения не требуется.
+The project uses static OpenSSL linking. After build completion, OpenSSL does not need to be installed on the target system.
 
-### Инструкции
+### Instructions
 
-Обычная сборка CMake:
+Regular CMake build:
 
 ```
 git clone <repository> 
@@ -325,130 +318,131 @@ cmake -DCMAKE_BUILD_TYPE=Release ..
 cmake --build .
 ```
 
-Готовый исполняемый файл:
+Executable file:
 
 ```
 release/filesvc
 ```
 
-Образец конфигурации:
+Configuration example:
 
 ```
 release/filesvc.conf
 ```
 
-Образец .service файла для systemd:
+Example systemd .service file
 
 ```
 release/filesvc.service
 ```
 
 
-## Использование
+## Usage
 
-Приложение представляет собой единый исполняемый файл, который может работать как в режиме сервера, так и в режиме клиента. Перед началом работы необходимо сгенерировать ключи, настроить файл конфигурации и убедиться, что конфигурация успешно проходит проверку.
+The application is a single executable file capable of running both as a server and as a client. Before use, keys must be generated, the configuration file must be configured, and configuration validation must complete successfully.
 
-### Основные команды
 
-- Генерирация пары криптографических ключей ED25519, необходимых для аутентификации узла и установки защищенных соединений:
+### Main Commands
+
+- Generate an ED25519 cryptographic key pair required for node authentication and secure connections:
 
     ```
     filesvc --keygen
     ```
 
-- Проверка корректности конфигурации и вывод подробной информации обо всех обнаруженных ошибках:
+- Validate configuration and display detailed information about all discovered errors:
 
     ```
     filesvc --health
     ```
 
-- Запуск приложения в режиме сервера и ожидание входящих подключений от известных (указанных в конфигурации) клиентов:
+- Run in server mode and wait for incoming connections from known clients listed in the configuration:
 
     ```
     filesvc --listen
     ```
 
-- Отправка файла на удаленный сервер. В качестве `server_name` указывается имя удаленного узла из конфигурационного файла, а `file_path` может содержать как абсолютный, так и относительный путь к файлу на локальной машине:
+- Send a file to a remote server. The `server_name` parameter specifies the name of the remote host as defined in the configuration file, while `file_path` can be either an absolute or a relative path to the file on the local machine.
 
     ```
     filesvc --send <server_name> <file_path>
     ```
 
-    Пример:
+    Example:
 
     ```
     filesvc --send office-server report.pdf
     ```
 
-- Запрос файла с удаленного сервера. В качестве `file_name` указывается имя файла, расположенного в рабочей директории сервера:
+- Receive a file from a remote server. The `file_name` parameter specifies the name of a file located in the server's working directory:
 
     ```
     filesvc --recv office-server report.pdf
     ```
 
-    Пример:
+    Example:
 
     ```
     filesvc --recv office-server report.pdf
     ```
 
-- Для получения полной справки по всем поддерживаемым командам и параметрам достаточно запустить `filesvc` без аргументов. Приложение выведет встроенную справочную информацию.
+- To get complete help on all supported commands and parameters, run `filesvc` without arguments.
 
 
-## Запуск сервера как системной службы (systemd)
+## Running the Server as a System Service (systemd)
 
-Для запуска сервера в фоновом режиме (рекомендуется):
+Recommended for background operation:
 
-- Убедитесь, что systemd работает на вашем Linux-сервере.
+- Make sure systemd is running on your Linux server.
 
-- Отредактируйте файл `filesvc.service` (находится в директории `release`) в соответствии с вашими настройками.
+- Edit `filesvc.service` (located in the `release` directory) according to your settings.
 
-- Скопируйте его в директорию systemd: 
+- Copy it to the systemd directory: 
 
     ```
     sudo cp filesvc.service /etc/systemd/system/
     ```
 
-- Перезагрузите конфигурацию systemd: 
+- Reload systemd configuration: 
 
     ```
     sudo systemctl daemon-reload
     ```
 
-- Запустите сервер: 
+- Start the server: 
 
     ```
     sudo systemctl start filesvc.service
     ```
 
-- Проверьте статус сервера: 
+- Check server status: 
 
     ```
     sudo systemctl status filesvc.service
     ```
 
-- Добавьте сервер в автозагрузку (чтобы он запускался при старте системы): 
+- Enable automatic startup (so that it launches when the system starts): 
 
     ```
     sudo systemctl enable filesvc.service
     ```
 
-Управление сервером (через systemd):
+Server management through systemd:
 
-- Остановка сервера: 
+- Stop the server: 
 
     ```
     sudo systemctl stop filesvc.service
     ```
 
-- Отключение автозагрузки: 
+- Disable automatic startup: 
 
     ```
     sudo systemctl disable filesvc.service
     ```
 
 
-## Технологический стек
+## Technology Stack
 - C++
 - Linux
 - TCP
@@ -465,13 +459,11 @@ release/filesvc.service
 - Single Thread Runtime
 
 
-## Ограничение
-
-Как клиенту, так и серверу задается строго определенная директория для работы. Запросить файл можно только из нее. Передаваемый файл тоже будет записываться в такую директорию. Такое ограничение вызвано целью создания данного проекта. При этом возможность клиента передать на сервер абслютно любой файл из своей ОС, к которому у него есть права доступа, сохраняется.
+## Limitation
+Both client and server operate within a strictly defined working directory. A file can only be requested from that directory. Received files are also written into such a directory. This limitation is dictated by the purpose of this project. At the same time, the client retains the ability to send absolutely any file from its operating system to which it has access rights.
 
 
 ## TODO
-
-- wildcard-запросы для передачи (приема) сразу нескольких файлов;
-- возможность записывать файлы не только в рабочую директорию сервера (клиента), но и в любую;
-- команда клиента для просмотра содержимого рабочей директории сервера.
+- wildcard requests for sending (receiving) multiple files at once;
+- ability to write files not only into the server (client) working directory, but into any directory;
+- client command for viewing the contents of the server's working directory.
