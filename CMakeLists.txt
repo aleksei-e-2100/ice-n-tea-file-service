@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project("iCE && tEA File Service" VERSION 1.0 LANGUAGES CXX)
+project("iCE && tEA File Service" VERSION 1.0.0 LANGUAGES CXX)
 
 # OS checking
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
