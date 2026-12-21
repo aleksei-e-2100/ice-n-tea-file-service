@@ -240,7 +240,7 @@ bool ServerManager::procNewClients()
 {
     int clientSocket = -1;
 
-    while (tcp_.acceptClientent(clientSocket))
+    while (tcp_.acceptClient(clientSocket))
     {
         ServerChannel* channel = new ServerChannel();
 

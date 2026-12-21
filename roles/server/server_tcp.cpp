@@ -103,7 +103,7 @@ int ServerTcp::getListenSocket() const
    return listenSocket_;
 }
 
-bool ServerTcp::acceptClientent(int& clientSocket)
+bool ServerTcp::acceptClient(int& clientSocket)
 {
     assert(listenSocket_ != -1);
 

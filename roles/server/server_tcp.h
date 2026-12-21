@@ -56,7 +56,7 @@ public:
      * @param [out] clientSocket Socket descriptor of the accepted client
      * @return true - if the client was successfully accepted
      */
-    bool acceptClientent(int& clientSocket);
+    bool acceptClient(int& clientSocket);
 
     /**
      * @brief Close the client connection

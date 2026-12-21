@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <cassert>
 
+#include "crypto.h"
 #include "endpoint.h"
 
 namespace
@@ -226,7 +227,7 @@ bool ConfigValidator::procPrivKey(const RawEntry& rawEntry)
         ok = false;
     }
 
-    if (rawEntry.value.length() != 44)
+    if (rawEntry.value.length() != Crypto::keyB64Len)
     {
         std::string err = "line " + std::to_string(rawEntry.lineNum) + ": wrong private key";
         config_[rawEntry.section].errors.push_back(std::move(err));
@@ -267,7 +268,7 @@ bool ConfigValidator::procPubKey(const RawEntry& rawEntry)
         ok = false;
     }
 
-    if (rawEntry.value.length() != 44)
+    if (rawEntry.value.length() != Crypto::keyB64Len)
     {
         std::string err = "line " + std::to_string(rawEntry.lineNum) + ": wrong public key";
         config_[rawEntry.section].errors.push_back(std::move(err));
