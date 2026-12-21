@@ -18,8 +18,8 @@
  */
 enum class ServerManagerResult
 {
-    Continue, ///< Successful; a follow-up is required
-    Error     ///< Error; receiving (sending)  not completed (failed); the manager must be closed
+    Continue, /**< Successful; a follow-up is required */
+    Error     /**< Error; receiving (sending)  not completed (failed); the manager must be closed */
 };
 
 /**

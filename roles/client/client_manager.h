@@ -17,9 +17,9 @@
  */
 enum class ClientManagerResult
 {
-    Continue, ///< Successful; a follow-up is required
-    Finished, ///< Successful; receiving (sending) complete; manager requires closure
-    Error     ///< Error; receiving (sending)  not completed (failed); the manager must be closed
+    Continue, /**< Successful; a follow-up is required */
+    Finished, /**< Successful; receiving (sending) complete; manager requires closure */
+    Error     /**< Error; receiving (sending)  not completed (failed); the manager must be closed */
 };
 
 /**

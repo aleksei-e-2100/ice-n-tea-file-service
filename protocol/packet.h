@@ -56,9 +56,9 @@ enum class TaskType : uint32_t
  */
 struct HandshakeReq
 {
-    char clientStaticPubKey[Crypto::keyB64Len]; ///< Static client public key (Base64, 44 bytes)
-    char clientEphemPubKey[Crypto::keyB64Len];  ///< Ephemeral client public key (Base64, 44 bytes)
-    char signature[Crypto::signatureB64Len];    ///< Signature (Base64, 88 bytes)
+    char clientStaticPubKey[Crypto::keyB64Len]; /**< Static client public key (Base64, 44 bytes) */
+    char clientEphemPubKey[Crypto::keyB64Len];  /**< Ephemeral client public key (Base64, 44 bytes) */
+    char signature[Crypto::signatureB64Len];    /**< Signature (Base64, 88 bytes) */
 };
 
 /**
@@ -72,8 +72,8 @@ inline constexpr size_t handshakeReqMsgLen = sizeof(HandshakeReq) - sizeof(Hands
  */
 struct HandshakeRep
 {
-    char serverEphemPubKey[Crypto::keyB64Len]; ///< Ephemeral server public key (Base64, 44 bytes)
-    char signature[Crypto::signatureB64Len];   ///< Signature (Base64, 88 bytes)
+    char serverEphemPubKey[Crypto::keyB64Len]; /**< Ephemeral server public key (Base64, 44 bytes) */
+    char signature[Crypto::signatureB64Len];   /**< Signature (Base64, 88 bytes) */
 };
 
 /**
@@ -87,10 +87,10 @@ inline constexpr size_t handshakeRepMsgLen = sizeof(HandshakeRep) - sizeof(Hands
  */
 struct TaskReq
 {
-    TaskType taskType;        ///< Task type (4 bytes)
-    char fName[256];          ///< File name (256 bytes), up to the first '\0'; the remainder is zeroed out (!)
-    uint64_t fSize;           ///< File size (8 bytes, size_t for 64 bit)
-    char tag[Crypto::tagLen]; ///< Authentication tag (16 bytes)
+    TaskType taskType;        /**< Task type (4 bytes) */
+    char fName[256];          /**< File name (256 bytes), up to the first '\0'; the remainder is zeroed out (!) */
+    uint64_t fSize;           /**< File size (8 bytes, size_t for 64 bit) */
+    char tag[Crypto::tagLen]; /**< Authentication tag (16 bytes) */
 };
 
 /**
@@ -104,9 +104,9 @@ inline constexpr size_t taskReqMsgLen = sizeof(TaskReq) - sizeof(TaskReq::tag);
  */
 struct TaskRep
 {
-    Decision decision;        ///< Request result, server reply (4 bytes)
-    uint64_t fSize;           ///< File size (8 bytes, size_t for 64-bit), only when get from the server; otherwise 0
-    char tag[Crypto::tagLen]; ///< Authentication tag (16 bytes)
+    Decision decision;        /**< Request result, server reply (4 bytes) */
+    uint64_t fSize;           /**< File size (8 bytes, size_t for 64-bit), only when get from the server; otherwise 0 */
+    char tag[Crypto::tagLen]; /**< Authentication tag (16 bytes) */
 };
 
 /**
@@ -120,8 +120,8 @@ inline constexpr size_t taskRepMsgLen = sizeof(TaskRep) - sizeof(TaskRep::tag);
  */
 struct Confirm
 {
-    Decision decision;        ///< Confirmation code for the acceptance of the next block (4 bytes)
-    char tag[Crypto::tagLen]; ///< Authentication tag (16 bytes)
+    Decision decision;        /**< Confirmation code for the acceptance of the next block (4 bytes) */
+    char tag[Crypto::tagLen]; /**< Authentication tag (16 bytes) */
 };
 
 /**
@@ -135,7 +135,7 @@ inline constexpr size_t confirmMsgLen = sizeof(Confirm) - sizeof(Confirm::tag);
  */
 struct BlockSuffix
 {
-    char tag[Crypto::tagLen]; ///< Authentication tag (16 bytes); authenticates the payload
+    char tag[Crypto::tagLen]; /**< Authentication tag (16 bytes); authenticates the payload */
 };
 
 #pragma pack(pop)

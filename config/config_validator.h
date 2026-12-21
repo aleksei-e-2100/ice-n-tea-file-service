@@ -16,9 +16,9 @@
  */
 enum RawType
 {
-    RawUnknown,  ///< Unknown recording
-    RawSection,  ///< Section record
-    RawKeyValue, ///< Key-value record (key-value pair)
+    RawUnknown,  /**< Unknown recording */
+    RawSection,  /**< Section record */
+    RawKeyValue, /**< Key-value record (key-value pair) */
 };
 
 /**
@@ -27,12 +27,12 @@ enum RawType
  */
 struct RawEntry
 {
-    size_t lineNum;      ///< Line number in the configuration file
-    bool hasSection;     ///< Whether the line is within a section
-    std::string section; ///< Name of the section to which the entry belongs
-    std::string key;     ///< Parameter key (if present)
-    std::string value;   ///< Parameter value (if present)
-    RawType type;        ///< Type of the entry
+    size_t lineNum;      /**< Line number in the configuration file */
+    bool hasSection;     /**< Whether the line is within a section */
+    std::string section; /**< Name of the section to which the entry belongs */
+    std::string key;     /**< Parameter key (if present) */
+    std::string value;   /**< Parameter value (if present) */
+    RawType type;        /**< Type of the entry */
 };
 
 /**
@@ -41,15 +41,15 @@ struct RawEntry
  */
 struct ConfigEntry
 {
-    std::string key = "";            ///< Private or public key for the section
-    std::string dir = "";            ///< Directory for files
-    std::string ip = "";             ///< IP-address
-    uint16_t port = 0;               ///< Port
-    bool isServer = false;           ///< Flag: section can act as a server
-    bool isClient = false;           ///< Flag: section can act as a client
-    bool isSpecified = false;        ///< Flag: section has been overridden
-    bool isValid = true;             ///< Flag: section is correctly populated
-    std::vector<std::string> errors; ///< Errors associated with the section
+    std::string key = "";            /**< Private or public key for the section */
+    std::string dir = "";            /**< Directory for files */
+    std::string ip = "";             /**< IP-address */
+    uint16_t port = 0;               /**< Port */
+    bool isServer = false;           /**< Flag: section can act as a server */
+    bool isClient = false;           /**< Flag: section can act as a client */
+    bool isSpecified = false;        /**< Flag: section has been overridden */
+    bool isValid = true;             /**< Flag: section is correctly populated */
+    std::vector<std::string> errors; /**< Errors associated with the section */
 };
 
 /**
