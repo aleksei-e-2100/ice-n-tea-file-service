@@ -16,61 +16,33 @@ Frame::Frame(size_t bufLen)
     offset = 0;
 }
 
-void SessionCtx::init()
+void SessionCtx::init(bool isInitiator)
 {
     inNonce_.resize(Crypto::nonceLen);
     std::memset(inNonce_.data(), 0, inNonce_.size());
 
     outNonce_.resize(Crypto::nonceLen);
     std::memset(outNonce_.data(), 0, outNonce_.size());
+
+    // Partition the nonce space based on handshake initiator (most significant byte in little-endian):
+    // Client -> Server: most significant byte 0x00
+    // Server -> Client: most significant byte 0x80
+
+    if (isInitiator)
+        inNonce_.back() = 0x80;
+    else
+        outNonce_.back() = 0x80;
 }
 
 const FastVecUchar& SessionCtx::inNonce()
 {
-    size_t len = inNonce_.size();
-    size_t byte = 0;
-
-    while (byte < len)
-    {
-        if (inNonce_[byte] == 0xFF)
-        {
-            inNonce_[byte] = 0;
-            ++byte;
-        }
-        else
-        {
-            ++inNonce_[byte];
-            break;
-        }
-    }
-
-    // If byte == len, it means the entire nonce consisted of 0xFF;
-    // it will end up becoming 0
-    // (this poses a risk to encryption, but it will never happen,
-    // given the immense length of the number)
-
+    incNonce(inNonce_);
     return inNonce_;
 }
 
 const FastVecUchar& SessionCtx::outNonce()
 {
-    size_t len = outNonce_.size();
-    size_t byte = 0;
-
-    while (byte < len)
-    {
-        if (outNonce_[byte] == 0xFF)
-        {
-            outNonce_[byte] = 0;
-            ++byte;
-        }
-        else
-        {
-            ++outNonce_[byte];
-            break;
-        }
-    }
-
+    incNonce(outNonce_);
     return outNonce_;
 }
 
@@ -84,3 +56,26 @@ void SessionCtx::resizeInBufForNextBlock()
         inBuf.resize(requiredBufLen);
 }
 
+void SessionCtx::incNonce(FastVecUchar& nonce)
+{
+    // Increment the lower (nonce length - 1) bytes,
+    // leaving the direction (most significant byte) byte untouched
+    const size_t counterLen = nonce.size() - 1;
+
+    for (size_t byte = 0; byte < counterLen; ++byte)
+    {
+        if (nonce[byte] == 0xFF)
+        {
+            nonce[byte] = 0;
+        }
+        else
+        {
+            ++nonce[byte];
+            return;
+        }
+    }
+
+    // If the loop finishes, it means all counter bytes (nonce.size() - 1) consisted of 0xFF
+    // and wrapped around to 0 (this poses a risk to encryption, but will never happen in practice
+    // given the immense length of the 88-bit counter)
+}

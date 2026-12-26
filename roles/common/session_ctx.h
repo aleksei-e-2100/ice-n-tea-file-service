@@ -38,9 +38,10 @@ class SessionCtx
 {
 public:
     /**
-     * @brief Initialize the session context
+     * @brief Initialize the session context and partition nonce spaces
+     * @param [in] isInitiator true - if the caller is initiator of the handshake
      */
-    void init();
+    void init(bool isInitiator);
 
     /**
      * @brief Get the next incoming nonce
@@ -84,6 +85,13 @@ public:
 
     // Error status
     std::string errStr;
+
+private:
+    /**
+     * @brief Increment the nonce counter while preserving the direction byte
+     * @param [in,out] nonce Nonce buffer to increment
+     */
+    void incNonce(FastVecUchar& nonce);
 
 private:
     // Nonce

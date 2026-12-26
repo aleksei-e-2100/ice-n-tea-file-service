@@ -19,7 +19,7 @@ ClientChannel::ClientChannel()
       fileSend_(ctx_),
       fileReceive_(ctx_)
 {
-    ctx_.init();
+    ctx_.init(true);
 
     state_ = ClientState::NotOpen;
 }
