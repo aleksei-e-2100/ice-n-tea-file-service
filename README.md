@@ -467,3 +467,9 @@ Both client and server operate within a strictly defined working directory. A fi
 - wildcard requests for sending (receiving) multiple files at once;
 - ability to write files not only into the server (client) working directory, but into any directory;
 - client command for viewing the contents of the server's working directory.
+
+
+## License
+
+This project is licensed under the MIT License.
+
