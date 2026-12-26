@@ -50,9 +50,8 @@ foreach(dir ${SRC_DIRS})
     list(APPEND SOURCES ${tmp})
 endforeach()
 
-# openSSL
+# OpenSSL (dynamic linking)
 find_package(PkgConfig REQUIRED)
-set(PKG_CONFIG_USE_STATIC_LIBS ON)
 pkg_check_modules(OPENSSL REQUIRED openssl)
 
 add_executable(${RUNTIME_OUTPUT_NAME}

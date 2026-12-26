@@ -297,11 +297,11 @@ The result will show whether the application is ready for operation and provide 
 
 For Debian/Ubuntu:
 
-```
+```bash
 sudo apt install build-essential cmake libssl-dev
 ```
 
-The project uses static OpenSSL linking. After build completion, OpenSSL does not need to be installed on the target system.
+The project dynamically links against the system OpenSSL library (`libssl3` / `libcrypto3`). Ensure that OpenSSL 3.x is installed on the target system where the binary is deployed (usually pre-installed on modern Linux distributions).
 
 ### Instructions
 
